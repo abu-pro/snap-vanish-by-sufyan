@@ -1,0 +1,35 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build single EXE
+        run: pyinstaller --noconfirm --onefile --windowed --name "SnapVanish-by-Sufyan" --collect-all mediapipe --collect-all pyvirtualcam --collect-all sounddevice --add-data "vcam;vcam" snap_vanish.py
+
+      - name: Publish release with the EXE
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create v1.0 "dist/SnapVanish-by-Sufyan.exe" --title "Snap Vanish by Sufyan - EXE" --notes "Single EXE - kuch install nahi karna. Pehli dafa virtual camera setup ke liye aik UAC par Yes dabana hoga, bas."
+          if ($LASTEXITCODE -ne 0) { gh release upload v1.0 "dist/SnapVanish-by-Sufyan.exe" --clobber }

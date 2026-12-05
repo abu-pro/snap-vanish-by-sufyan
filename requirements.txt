@@ -1,0 +1,8 @@
+# NOTE: Python 3.12 (ya 3.11) zaroori hai — mediapipe ka ye version
+# Python 3.13 par nahi chalta. Dono Python sath reh sakte hain.
+opencv-python
+numpy
+pillow
+pyvirtualcam
+sounddevice
+mediapipe==0.10.21
